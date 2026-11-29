@@ -1,0 +1,23 @@
+name: Auto Update Weather
+on:
+  schedule:
+    - cron: '*/30 * * * *' # يعمل تلقائياً كل 30 دقيقة
+  workflow_dispatch: # للتشغيل اليدوي الفوري
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -r requirements.txt
+          playwright install chromium
+          playwright install-deps
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+        run: python weather_bot.py
+        
